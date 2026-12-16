@@ -1,7 +1,7 @@
 import { Parent, ResolveField, Resolver } from '@nestjs/graphql';
 import { Manufacturer } from 'src/manufacturer/manufacturer.entity';
 import { CarService } from './car.service';
-import { Car } from './car.entity';
+import { Car } from './entities/car.entity';
 
 @Resolver(() => Manufacturer)
 export class ManufacturerCarsResolver {

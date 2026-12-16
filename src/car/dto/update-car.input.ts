@@ -17,4 +17,7 @@ export class UpdateCarInput extends PartialType(CreateCarInput) {
 
   @IsNotExplicitNull()
   stockEngineId?: number;
+
+  @IsNotExplicitNull()
+  compatibleEngineIds?: number[];
 }

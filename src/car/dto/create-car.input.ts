@@ -1,5 +1,5 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { IsInt, IsString, Length } from 'class-validator';
+import { ArrayUnique, IsArray, IsInt, IsString, Length } from 'class-validator';
 
 @InputType()
 export class CreateCarInput {
@@ -15,4 +15,10 @@ export class CreateCarInput {
   @Field(() => Int)
   @IsInt()
   stockEngineId: number;
+
+  @Field(() => [Int])
+  @IsArray()
+  @ArrayUnique()
+  @IsInt({ each: true })
+  compatibleEngineIds: number[];
 }

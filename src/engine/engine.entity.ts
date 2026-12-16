@@ -1,5 +1,6 @@
 import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
-import { Car } from 'src/car/car.entity';
+import { CarEngineOption } from 'src/car/entities/car-engine-option.entity';
+import { Car } from 'src/car/entities/car.entity';
 import { EngineLayout } from 'src/common/enums/engine-layout.enum';
 import { Manufacturer } from 'src/manufacturer/manufacturer.entity';
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, Unique } from 'typeorm';
@@ -52,4 +53,7 @@ export class Engine {
   @Field(() => [Car])
   @OneToMany(() => Car, (car) => car.stockEngine)
   cars: Car[];
+
+  @OneToMany(() => CarEngineOption, (option) => option.engine)
+  carOptions: CarEngineOption[];
 }

@@ -1,7 +1,8 @@
 import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
 import { Engine } from 'src/engine/engine.entity';
 import { Manufacturer } from 'src/manufacturer/manufacturer.entity';
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { CarEngineOption } from './car-engine-option.entity';
 
 @ObjectType()
 @Entity()
@@ -31,6 +32,9 @@ export class Car {
   @ManyToOne(() => Engine, (engine) => engine.cars, { nullable: false, onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'stock_engine_id' })
   stockEngine: Engine;
+
+  @OneToMany(() => CarEngineOption, (option) => option.car)
+  engineOptions: CarEngineOption[];
 
   // drivetrain
   // tires

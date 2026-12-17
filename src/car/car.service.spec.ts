@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { Country } from 'src/common/enums/country.enum';
+import { Drivetrain } from 'src/common/enums/drivetrain.enum';
 import { EngineLayout } from 'src/common/enums/engine-layout.enum';
 import { Engine } from 'src/engine/engine.entity';
 import { Manufacturer } from 'src/manufacturer/manufacturer.entity';
@@ -49,7 +50,13 @@ describe('CarService', () => {
     carOptions: [],
   };
 
-  const carFields = { name: 'Civic Type R', manufacturerId: 1, stockEngineId: 1 };
+  const carFields = {
+    name: 'Civic Type R',
+    manufacturerId: 1,
+    stockEngineId: 1,
+    stockDrivetrain: Drivetrain.FWD,
+    drivetrainOptions: [Drivetrain.FWD, Drivetrain.AWD],
+  };
   const civicInput: CreateCarInput = { ...carFields, compatibleEngineIds: [2] };
   const civic: Car = { id: 1, ...carFields, manufacturer: honda, stockEngine: k20, engineOptions: [] };
 
@@ -128,6 +135,33 @@ describe('CarService', () => {
       await service.create({ ...civicInput, compatibleEngineIds: [] });
 
       expect(manager.save).toHaveBeenNthCalledWith(2, [option(1)]);
+    });
+
+    it('adds the stock drivetrain to the drivetrain options when the client leaves it out', async () => {
+      await service.create({ ...civicInput, drivetrainOptions: [Drivetrain.AWD] });
+
+      expect(manager.create).toHaveBeenCalledWith(
+        Car,
+        expect.objectContaining({ drivetrainOptions: [Drivetrain.FWD, Drivetrain.AWD] }),
+      );
+    });
+
+    it('adds the stock drivetrain only once when the client also lists it', async () => {
+      await service.create({ ...civicInput, drivetrainOptions: [Drivetrain.AWD, Drivetrain.FWD] });
+
+      expect(manager.create).toHaveBeenCalledWith(
+        Car,
+        expect.objectContaining({ drivetrainOptions: [Drivetrain.FWD, Drivetrain.AWD] }),
+      );
+    });
+
+    it('saves only the stock drivetrain when no drivetrain options are given', async () => {
+      await service.create({ ...civicInput, drivetrainOptions: [] });
+
+      expect(manager.create).toHaveBeenCalledWith(
+        Car,
+        expect.objectContaining({ drivetrainOptions: [Drivetrain.FWD] }),
+      );
     });
 
     it('throws ConflictException when the name already exists', async () => {
@@ -273,6 +307,55 @@ describe('CarService', () => {
 
       expect(manager.upsert).toHaveBeenCalledWith(CarEngineOption, option(2), ['carId', 'engineId']);
       expect(manager.delete).not.toHaveBeenCalled();
+    });
+
+    it('keeps the stored drivetrain options when neither drivetrain field is sent', async () => {
+      preloadMerging();
+
+      await service.update({ id: 1, name: 'Civic Type R (FL5)' });
+
+      expect(manager.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          stockDrivetrain: Drivetrain.FWD,
+          drivetrainOptions: [Drivetrain.FWD, Drivetrain.AWD],
+        }),
+      );
+    });
+
+    it('replaces the drivetrain options, keeping the stored stock drivetrain, when only the options are sent', async () => {
+      preloadMerging();
+
+      await service.update({ id: 1, drivetrainOptions: [Drivetrain.RWD] });
+
+      expect(manager.save).toHaveBeenCalledWith(
+        expect.objectContaining({ drivetrainOptions: [Drivetrain.FWD, Drivetrain.RWD] }),
+      );
+    });
+
+    it('adds the new stock drivetrain to the stored options when only the stock drivetrain changes', async () => {
+      preloadMerging();
+
+      await service.update({ id: 1, stockDrivetrain: Drivetrain.RWD });
+
+      expect(manager.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          stockDrivetrain: Drivetrain.RWD,
+          drivetrainOptions: [Drivetrain.RWD, Drivetrain.FWD, Drivetrain.AWD],
+        }),
+      );
+    });
+
+    it('uses the new stock drivetrain when both drivetrain fields are sent', async () => {
+      preloadMerging();
+
+      await service.update({ id: 1, stockDrivetrain: Drivetrain.AWD, drivetrainOptions: [Drivetrain.RWD] });
+
+      expect(manager.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          stockDrivetrain: Drivetrain.AWD,
+          drivetrainOptions: [Drivetrain.AWD, Drivetrain.RWD],
+        }),
+      );
     });
 
     it('throws NotFoundException when preload resolves to undefined', async () => {

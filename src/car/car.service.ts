@@ -19,6 +19,7 @@ export class CarService {
   async create(createCarInput: CreateCarInput): Promise<Car> {
     const { compatibleEngineIds, ...carFields } = createCarInput;
     const engineIds = [...new Set([carFields.stockEngineId, ...compatibleEngineIds])];
+    carFields.drivetrainOptions = [...new Set([carFields.stockDrivetrain, ...carFields.drivetrainOptions])];
 
     return this.dataSource.transaction(async (manager) => {
       try {
@@ -64,6 +65,7 @@ export class CarService {
         if (!preloaded) {
           throw new NotFoundException(`Car ${carFields.id} not found.`);
         }
+        preloaded.drivetrainOptions = [...new Set([preloaded.stockDrivetrain, ...preloaded.drivetrainOptions])];
         const car = await manager.save(preloaded);
 
         if (compatibleEngineIds !== undefined) {

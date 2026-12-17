@@ -1,5 +1,6 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { ArrayUnique, IsArray, IsInt, IsString, Length } from 'class-validator';
+import { ArrayUnique, IsArray, IsEnum, IsInt, IsString, Length } from 'class-validator';
+import { Drivetrain } from 'src/common/enums/drivetrain.enum';
 
 @InputType()
 export class CreateCarInput {
@@ -21,4 +22,14 @@ export class CreateCarInput {
   @ArrayUnique()
   @IsInt({ each: true })
   compatibleEngineIds: number[];
+
+  @Field(() => Drivetrain)
+  @IsEnum(Drivetrain)
+  stockDrivetrain: Drivetrain;
+
+  @Field(() => [Drivetrain], { defaultValue: [] })
+  @IsArray()
+  @ArrayUnique()
+  @IsEnum(Drivetrain, { each: true })
+  drivetrainOptions: Drivetrain[];
 }

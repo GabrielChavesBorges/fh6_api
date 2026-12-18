@@ -4,6 +4,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { Country } from 'src/common/enums/country.enum';
 import { Drivetrain } from 'src/common/enums/drivetrain.enum';
+import { EnginePlacement } from 'src/common/enums/engine-placement.enum';
 import { EngineLayout } from 'src/common/enums/engine-layout.enum';
 import { Engine } from 'src/engine/engine.entity';
 import { Manufacturer } from 'src/manufacturer/manufacturer.entity';
@@ -56,6 +57,7 @@ describe('CarService', () => {
     stockEngineId: 1,
     stockDrivetrain: Drivetrain.FWD,
     drivetrainOptions: [Drivetrain.FWD, Drivetrain.AWD],
+    enginePlacement: EnginePlacement.FRONT,
   };
   const civicInput: CreateCarInput = { ...carFields, compatibleEngineIds: [2] };
   const civic: Car = { id: 1, ...carFields, manufacturer: honda, stockEngine: k20, engineOptions: [] };

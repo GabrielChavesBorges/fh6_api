@@ -4,6 +4,7 @@ import { Manufacturer } from 'src/manufacturer/manufacturer.entity';
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { CarEngineOption } from './car-engine-option.entity';
 import { Drivetrain } from 'src/common/enums/drivetrain.enum';
+import { EnginePlacement } from 'src/common/enums/engine-placement.enum';
 
 @ObjectType()
 @Entity()
@@ -44,6 +45,10 @@ export class Car {
   @Field(() => [Drivetrain])
   @Column({ type: 'set', enum: Drivetrain, default: [] })
   drivetrainOptions: Drivetrain[];
+
+  @Field(() => EnginePlacement)
+  @Column({ type: 'enum', enum: EnginePlacement })
+  enginePlacement: EnginePlacement;
 
   // tires
   // suspension
